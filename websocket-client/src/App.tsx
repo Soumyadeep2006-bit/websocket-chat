@@ -1,6 +1,16 @@
 
 import { useState ,useRef, useEffect } from "react";
 
+
+type ServerMessage =
+  | { type: "onlineUsers"; users: string[] }
+  | { type: "privateMessage"; from: string; to: string; text: string }
+  | { type: "roomMessage"; room: string; from: string; text: string }
+  | { type: "roomJoined"; room: string }
+  | { type: "roomLeft"; room: string }
+  | { type: "error"; message: string }
+  | { username: string; text: string };
+
 function App() {
   const [username, setUsername] = useState("");
   const [message, setMessage] = useState("");
@@ -27,6 +37,7 @@ function App() {
   const socket = new WebSocket(
     `ws://localhost:8080?username=${encodeURIComponent(name)}`
   );
+  setStatus("Connecting...");
 
   socketRef.current = socket;
 
@@ -35,19 +46,89 @@ function App() {
   };
 
   socket.onmessage = (event) => {
-    const data = JSON.parse(event.data);
+  try {
+    const data = JSON.parse(event.data) as ServerMessage;
 
-    console.log("Received:", data);
-  };
+    if ("type" in data) {
+      switch (data.type) {
+        case "onlineUsers":
+          setOnlineUsers(data.users);
+          break;
+
+        case "privateMessage":
+          setMessages((prev) => [
+            ...prev,
+            `[Private] ${data.from}: ${data.text}`,
+          ]);
+          break;
+
+        case "roomMessage":
+          setMessages((prev) => [
+            ...prev,
+            `[Room: ${data.room}] ${data.from}: ${data.text}`,
+          ]);
+          break;
+
+        case "roomJoined":
+          setMessages((prev) => [
+            ...prev,
+            `You joined room: ${data.room}`,
+          ]);
+          break;
+
+        case "roomLeft":
+          setMessages((prev) => [
+            ...prev,
+            `You left room: ${data.room}`,
+          ]);
+          break;
+
+        case "error":
+          setMessages((prev) => [
+            ...prev,
+            `Error: ${data.message}`,
+          ]);
+          break;
+      }
+    } else {
+      setMessages((prev) => [
+        ...prev,
+        `${data.username}: ${data.text}`,
+      ]);
+    }
+  } catch (error) {
+    console.error("Failed to process server message:", error);
+  }
+};
 
   socket.onerror = () => {
-    setStatus("Connection error");
+    setStatus("Connection failed");
   };
 
   socket.onclose = () => {
     setStatus("Disconnected");
     socketRef.current = null;
   };
+}
+
+function sendMessage() {
+  const socket = socketRef.current;
+  const text = message.trim();
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    alert("Connect first");
+    return;
+  }
+
+  if (!text) return;
+
+  socket.send(
+    JSON.stringify({
+      text: text
+    })
+  );
+
+  setMessage("");
 }
 
   return (
@@ -87,7 +168,7 @@ function App() {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Type a message"
         />
-        <button>Send</button>
+        <button onClick={sendMessage}>Send</button>
       </section>
     </main>
   );
