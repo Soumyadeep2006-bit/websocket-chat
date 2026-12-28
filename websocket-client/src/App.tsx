@@ -17,7 +17,9 @@ function App() {
   const [messages, setMessages] = useState<string[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
   const [status, setStatus] = useState("Disconnected");
+  const [recipient, setRecipient] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
+
 
   function connect() {
   const name = username.trim();
@@ -114,6 +116,7 @@ function App() {
 function sendMessage() {
   const socket = socketRef.current;
   const text = message.trim();
+  const to = recipient.trim();
 
   if (!socket || socket.readyState !== WebSocket.OPEN) {
     alert("Connect first");
@@ -122,15 +125,24 @@ function sendMessage() {
 
   if (!text) return;
 
-  socket.send(
-    JSON.stringify({
-      text: text
-    })
-  );
+  if (to) {
+    socket.send(
+      JSON.stringify({
+        type: "private",
+        to,
+        text,
+      })
+    );
+  } else {
+    socket.send(
+      JSON.stringify({
+        text,
+      })
+    );
+  }
 
   setMessage("");
 }
-
   return (
     <main>
       <h1>WebSocket Chat</h1>
@@ -157,11 +169,19 @@ function sendMessage() {
 
       <section>
         <h2>Messages</h2>
+
+          
         <ul>
           {messages.map((msg, index) => (
             <li key={index}>{msg}</li>
           ))}
         </ul>
+
+        <input
+  value={recipient}
+  onChange={(e) => setRecipient(e.target.value)}
+  placeholder="Recipient username (blank = everyone)"
+/>
 
         <input
           value={message}
