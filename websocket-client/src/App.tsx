@@ -18,6 +18,7 @@ function App() {
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
   const [status, setStatus] = useState("Disconnected");
   const [recipient, setRecipient] = useState("");
+  const [room, setRoom] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
 
 
@@ -117,6 +118,7 @@ function sendMessage() {
   const socket = socketRef.current;
   const text = message.trim();
   const to = recipient.trim();
+  const roomName = room.trim();
 
   if (!socket || socket.readyState !== WebSocket.OPEN) {
     alert("Connect first");
@@ -133,16 +135,61 @@ function sendMessage() {
         text,
       })
     );
-  } else {
+  } else if (roomName) {
     socket.send(
       JSON.stringify({
+        type: "roomMessage",
+        room: roomName,
         text,
       })
     );
+  } else {
+    socket.send(JSON.stringify({ text }));
   }
 
   setMessage("");
 }
+
+
+function joinRoom() {
+  const socket = socketRef.current;
+  const roomName = room.trim();
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    alert("Connect first");
+    return;
+  }
+
+  if (!roomName) return;
+
+  socket.send(
+    JSON.stringify({
+      type: "joinRoom",
+      room: roomName,
+    })
+  );
+}
+
+function leaveRoom() {
+  const socket = socketRef.current;
+  const roomName = room.trim();
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    alert("Connect first");
+    return;
+  }
+
+  if (!roomName) return;
+
+  socket.send(
+    JSON.stringify({
+      type: "leaveRoom",
+      room: roomName,
+    })
+  );
+}
+
+
   return (
     <main>
       <h1>WebSocket Chat</h1>
@@ -166,6 +213,19 @@ function sendMessage() {
           ))}
         </ul>
       </section>
+
+      <div>
+  <h2>Room</h2>
+
+  <input
+    value={room}
+    onChange={(e) => setRoom(e.target.value)}
+    placeholder="Enter room name"
+  />
+
+  <button onClick={joinRoom}>Join Room</button>
+  <button onClick={leaveRoom}>Leave Room</button>
+</div>
 
       <section>
         <h2>Messages</h2>
