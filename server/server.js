@@ -1,4 +1,4 @@
-
+const { isValidUsername } = require("./validation.js");
 const WebSocket = require("ws");
 
 const server = new WebSocket.Server({ port: 8080 });
@@ -33,17 +33,14 @@ function broadcastOnlineUsers() {
 
 server.on("connection", (socket, request) => {
   // Read and validate the username from the connection URL.
+  
   const url = new URL(request.url, "http://localhost:8080");
   const username = url.searchParams.get("username");
 
-  if (
-    !username ||
-    !username.trim() ||
-    username.trim().length > 30
-  ) {
-    socket.close(1008, "Invalid username");
-    return;
-  }
+if (!isValidUsername(username)) {
+  socket.close(1008, "Invalid username");
+  return;
+}
 
   // Store the username on the server-side socket.
   socket.username = username.trim();
