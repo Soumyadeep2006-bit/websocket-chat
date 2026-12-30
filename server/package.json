@@ -1,5 +1,12 @@
 {
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
   "dependencies": {
     "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }
