@@ -21,6 +21,22 @@ function App() {
   const [room, setRoom] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
 
+  useEffect(() => {
+  return () => {
+    const socket = socketRef.current;
+
+    socketRef.current = null;
+
+    if (
+      socket &&
+      socket.readyState !== WebSocket.CLOSED &&
+      socket.readyState !== WebSocket.CLOSING
+    ) {
+      socket.close(1000, "Component unmounted");
+    }
+  };
+}, []);
+
 
   function connect() {
   const name = username.trim();
@@ -30,12 +46,16 @@ function App() {
     return;
   }
 
-  if (
-    socketRef.current &&
-    socketRef.current.readyState === WebSocket.OPEN
-  ) {
-    return;
-  }
+ if (
+  socketRef.current &&
+   
+  (
+    socketRef.current.readyState === WebSocket.OPEN ||
+    socketRef.current.readyState === WebSocket.CONNECTING
+  )
+) {
+  return;
+}
 
   const socket = new WebSocket(
     `ws://localhost:8080?username=${encodeURIComponent(name)}`
@@ -50,7 +70,7 @@ function App() {
 
   socket.onmessage = (event) => {
   try {
-    const data = JSON.parse(event.data) as ServerMessage;
+    const data = JSON.parse(event.data) as ServerMessage ;
 
     if ("type" in data) {
       switch (data.type) {
@@ -108,10 +128,12 @@ function App() {
     setStatus("Connection failed");
   };
 
-  socket.onclose = () => {
-    setStatus("Disconnected");
+ socket.onclose = () => {
+  if (socketRef.current === socket) {
     socketRef.current = null;
-  };
+    setStatus("Disconnected");
+  }
+};
 }
 
 function sendMessage() {
