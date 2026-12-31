@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1798644500618" clover="3.2.0">
+  <project timestamp="1798644500618" name="All files">
+    <metrics statements="2" coveredstatements="2" conditionals="3" coveredconditionals="3" methods="1" coveredmethods="1" elements="6" coveredelements="6" complexity="0" loc="2" ncloc="2" packages="1" files="1" classes="1"/>
+    <file name="validation.js" path="C:\Users\KIIT\Desktop\websocket-chat\server\validation.js">
+      <metrics statements="2" coveredstatements="2" conditionals="3" coveredconditionals="3" methods="1" coveredmethods="1"/>
+      <line num="2" count="5" type="stmt"/>
+      <line num="9" count="1" type="stmt"/>
+    </file>
+  </project>
+</coverage>

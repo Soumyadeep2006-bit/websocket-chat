@@ -1,4 +1,8 @@
-const { isValidUsername } = require("./validation.js");
+const {
+  isValidUsername,
+  isValidRoomName,
+  isValidMessageText
+} = require("./validation.js");
 const WebSocket = require("ws");
 
 const server = new WebSocket.Server({ port: 8080 });
@@ -74,7 +78,7 @@ if (!isValidUsername(username)) {
             ? chatMessage.room.trim()
             : "";
 
-        if (!roomName || roomName.length > 50) {
+        if (!isValidRoomName(roomName)) {
           socket.send(JSON.stringify({
             type: "error",
             message: "Invalid room name."
@@ -99,7 +103,7 @@ if (!isValidUsername(username)) {
             ? chatMessage.room.trim()
             : "";
 
-        if (!roomName || roomName.length > 50) {
+        if (!isValidRoomName(roomName)) {
           socket.send(JSON.stringify({
             type: "error",
             message: "Invalid room name."
@@ -138,7 +142,7 @@ if (!isValidUsername(username)) {
             ? chatMessage.room.trim()
             : "";
 
-        if (!roomName || roomName.length > 50) {
+        if (!isValidRoomName(roomName)) {
           socket.send(JSON.stringify({
             type: "error",
             message: "Invalid room name."
@@ -147,11 +151,7 @@ if (!isValidUsername(username)) {
         }
 
         // Validate text before calling trim().
-        if (
-          typeof chatMessage.text !== "string" ||
-          !chatMessage.text.trim() ||
-          chatMessage.text.trim().length > 2000
-        ) {
+        if (!isValidMessageText(chatMessage.text)) {
           socket.send(JSON.stringify({
             type: "error",
             message: "Message must contain 1–2000 characters."
@@ -188,11 +188,7 @@ if (!isValidUsername(username)) {
       }
 
       // Validate text for private and public chat messages.
-      if (
-        typeof chatMessage.text !== "string" ||
-        !chatMessage.text.trim() ||
-        chatMessage.text.trim().length > 2000
-      ) {
+     if (!isValidMessageText(chatMessage.text)) {
         socket.send(JSON.stringify({
           type: "error",
           message: "Message must contain 1–2000 characters."
