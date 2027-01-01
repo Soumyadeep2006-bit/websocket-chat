@@ -5,7 +5,10 @@ const {
 } = require("./validation.js");
 const WebSocket = require("ws");
 
-const server = new WebSocket.Server({ port: 8080 });
+
+function createChatServer(port=8080){
+
+const server = new WebSocket.Server({ port});
 
 const connectionsByUser = new Map();
 const rooms = new Map();
@@ -301,4 +304,14 @@ if (!isValidUsername(username)) {
   });
 });
 
-console.log("WebSocket server running on port 8080");
+
+return server ;
+}
+
+
+module.exports = { createChatServer };
+
+if (require.main === module) {
+  createChatServer(8080);
+  console.log("WebSocket server running on port 8080");
+}
